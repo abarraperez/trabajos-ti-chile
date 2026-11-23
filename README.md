@@ -122,8 +122,9 @@ Cada corrida es una foto completa de lo publicado en ese momento, así que
 repite lo que siga vigente. Para distinguirlo:
 
 - **`id`**: hash corto (12 caracteres) del título normalizado (sin tildes,
-  mayúsculas ni puntuación) + `fecha_publicacion`. Es el mismo en todas las
-  corridas mientras el aviso no cambie.
+  mayúsculas ni puntuación) + `fecha_publicacion`. Si la oferta ya estaba en
+  el historial (por id o por cualquiera de sus URLs), conserva el id de la
+  primera vez, aunque su fecha aproximada o el sitio principal cambien.
 - **Duplicados en la misma corrida** (el mismo aviso en dos sitios, o
   repetido): se unen si tienen el mismo `id`, o el mismo título (admite el
   truncado "…" de Chiletrabajos) con fechas a menos de 45 días, porque cada

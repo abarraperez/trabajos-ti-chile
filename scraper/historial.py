@@ -79,7 +79,14 @@ class Historial:
 
     def marcar(self, o: Oferta, hoy: str) -> None:
         """Fija o.nueva / o.visto_desde y registra la oferta."""
-        previo = self.ids.get(o.id) or self.ids.get(self.urls.get(o.url, ""))
+        urls = [o.url] + [x["url"] for x in o.extra.get("tambien_en", [])]
+        id_previo = o.id if o.id in self.ids else next(
+            (self.urls[u] for u in urls if self.urls.get(u) in self.ids), None)
+        previo = self.ids.get(id_previo) if id_previo else None
+        if previo:
+            # el id se conserva desde la primera vez que se vio, aunque la
+            # fecha aproximada o el sitio "principal" cambien entre corridas
+            o.id = id_previo
         o.nueva = previo is None
         o.visto_desde = previo["primera_vez"] if previo else hoy
         registro = self.ids.setdefault(o.id, {"primera_vez": o.visto_desde, "titulo": o.titulo})
