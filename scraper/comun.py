@@ -21,16 +21,21 @@ class Oferta:
     url: str
     empresa: str | None = None
     ubicacion: str | None = None
-    fecha_publicacion: str | None = None
+    fecha_publicacion: str | None = None  # AAAA-MM-DD (se normaliza en __main__)
+    fecha_texto: str | None = None        # texto original del sitio
     descripcion: str | None = None
     coincidencias: list[str] = field(default_factory=list)
     extra: dict = field(default_factory=dict)
+    id: str | None = None             # hash título + fecha (historial.py)
+    nueva: bool | None = None         # no estaba en corridas anteriores
+    visto_desde: str | None = None    # primera corrida en que apareció
 
     def dict(self) -> dict:
         d = asdict(self)
         if not d["extra"]:
             d.pop("extra")
-        return d
+        # id y estado primero, para leer el archivo más fácil
+        return {k: d.pop(k) for k in ("id", "nueva", "visto_desde")} | d
 
 
 def sesion() -> requests.Session:

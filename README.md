@@ -18,6 +18,7 @@ python3 -m venv .venv
 .venv/bin/python -m scraper                              # los 6 sitios
 .venv/bin/python -m scraper --sitios computrabajo,laborum
 .venv/bin/python -m scraper --todas                      # sin filtro TI (todos los avisos de la región)
+.venv/bin/python -m scraper --solo-nuevas                # solo las que no salieron en corridas anteriores
 .venv/bin/python -m scraper --salida otra/carpeta
 ```
 
@@ -50,46 +51,91 @@ cargando indefinidamente.
 
 ## Filtro
 
-`scraper/filtro.py` define las categorías (informática, TI, soporte técnico,
-mesa de ayuda, software, desarrollo, sistemas, telecomunicaciones, redes,
-ciberseguridad, infraestructura TI, datos, tecnología, web). Se evalúa sobre el
-**título** (y el área en Empleos Públicos), no la descripción, para evitar falsos
-positivos. Se excluyen cargos comerciales (p. ej. "Ejecutivo de Ventas
-Telecomunicaciones") y "redes" de agua/eléctricas/húmedas. Además se descartan
-avisos cuya ubicación no sea de Tarapacá (Computrabajo rellena con otras
-regiones cuando hay pocos resultados).
+`scraper/filtro.py` tiene la lista `TERMINOS`: términos escritos tal como se
+leen, agrupados por categoría (informática, computación, TI, soporte, mesa de
+ayuda, software, programación, sistemas, telecomunicaciones, redes,
+ciberseguridad, infraestructura, datos, tecnología, web y QA). Ejemplos:
+"ingeniero informático", "técnico en informática", "programador", "analista
+programador", "desarrollador", "soporte TI", "mesa de ayuda", "fibra óptica".
+
+- Se comparan contra el **título** (y el área en Empleos Públicos), no la
+  descripción, para evitar falsos positivos.
+- Se ignoran mayúsculas y tildes, y cada palabra acepta género y plural:
+  "ingeniero informático" calza con "Ingeniera Informática".
+- Se excluyen cargos comerciales (p. ej. "Ejecutivo de Ventas
+  Telecomunicaciones") y "redes" de agua, eléctricas, húmedas, etc.
+- Se descartan avisos cuya ubicación no sea de Tarapacá (Computrabajo rellena
+  con otras regiones cuando hay pocos resultados).
+- `coincidencias` muestra qué términos calzaron (el más específico).
+
+Para agregar un término basta con sumarlo a `TERMINOS`. `PALABRAS_BUSQUEDA` son
+las búsquedas que se hacen en Computrabajo y Chiletrabajos; los demás sitios
+recorren todo el listado de la región.
 
 ## Formato de salida
+
+Las ofertas vienen ordenadas de la más reciente a la más antigua.
 
 ```json
 {
   "generado": "2026-11-23T12:00:00-03:00",
   "region": "Tarapacá (I Región) — Iquique, Alto Hospicio y comunas",
-  "rubros": ["informática", "computación", "TI", "..."],
   "filtro_ti": true,
+  "terminos": {"informática": ["informática", "ingeniero informático", "..."], "...": []},
+  "palabras_busqueda": ["informatica", "ingeniero informatico", "..."],
   "total": 42,
+  "nuevas": 5,
+  "duplicados_unidos": 3,
   "sitios": {
     "computrabajo": {"estado": "ok", "avisos_revisados": 120, "ofertas": 20, "segundos": 38.5},
-    "bne": {"estado": "error", "detalle": "TimeoutError: ...", "segundos": 60.1}
+    "bne": {"estado": "parcial", "detalle": "parcial: 70 de 133 avisos (BNE dejó de paginar)", "...": "..."}
   },
   "ofertas": [
     {
+      "id": "350dc812e455",
+      "nueva": true,
+      "visto_desde": "2026-11-23",
       "sitio": "computrabajo",
       "titulo": "Técnico en Informática",
       "url": "https://cl.computrabajo.com/ofertas-de-trabajo/...",
       "empresa": "…",
       "ubicacion": "Iquique, Tarapacá",
-      "fecha_publicacion": "Hace 2 días",
+      "fecha_publicacion": "2026-11-21",
+      "fecha_texto": "Hace 2 días",
       "descripcion": null,
-      "coincidencias": ["informática"]
+      "coincidencias": ["técnico en informática"]
     }
   ]
 }
 ```
 
-`fecha_publicacion` es el texto tal como lo muestra cada sitio ("Hace 2 días",
-"16 de Noviembre de 2026", etc.). Empleos Públicos agrega `extra` con área,
-tipo de vacante, renta bruta, fecha de cierre y vacantes.
+`fecha_publicacion` es siempre `AAAA-MM-DD` (o `null` si el sitio no la
+muestra). Las fechas relativas ("Hace 2 días", "Ayer", "Publicada hace 1 mes")
+se calculan desde el momento de la corrida; "hace 1 mes" y "hace más de 15 días"
+son aproximadas. `fecha_texto` guarda el texto original del sitio. Empleos
+Públicos agrega `extra` con área, tipo de vacante, renta bruta, fecha de cierre
+y vacantes.
+
+## Duplicados y ofertas nuevas
+
+Cada corrida es una foto completa de lo publicado en ese momento, así que
+repite lo que siga vigente. Para distinguirlo:
+
+- **`id`**: hash corto (12 caracteres) del título normalizado (sin tildes,
+  mayúsculas ni puntuación) + `fecha_publicacion`. Es el mismo en todas las
+  corridas mientras el aviso no cambie.
+- **Duplicados en la misma corrida** (el mismo aviso en dos sitios, o
+  repetido): se unen si tienen el mismo `id`, o el mismo título (admite el
+  truncado "…" de Chiletrabajos) con fechas a menos de 45 días, porque cada
+  sitio muestra la fecha distinta ("hace 1 mes" vs. fecha exacta). Queda el de
+  título más completo y los demás van en `extra.tambien_en`. El total unido se
+  informa en `duplicados_unidos`.
+- **Historial** (`salida/historial.json`): ids y URLs ya vistos. Cada oferta
+  trae `nueva` (true si no estaba en ninguna corrida anterior) y `visto_desde`
+  (fecha de la primera corrida en que apareció). Se revisa también la URL porque
+  las fechas aproximadas ("hace más de 15 días") se mueven entre corridas y
+  cambian el `id`. Para empezar de cero basta con borrar el archivo. Las
+  corridas con `--todas` no lo modifican.
 
 ## Notas
 

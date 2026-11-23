@@ -15,7 +15,8 @@ def scrape() -> list[Oferta]:
     ofertas = []
     for palabra in PALABRAS_BUSQUEDA:
         for p in range(1, MAX_PAGINAS + 1):
-            url = f"{BASE}/trabajo-de-{palabra}-en-tarapaca" + (f"?p={p}" if p > 1 else "")
+            slug = palabra.replace(" ", "-")
+            url = f"{BASE}/trabajo-de-{slug}-en-tarapaca" + (f"?p={p}" if p > 1 else "")
             soup = BeautifulSoup(get(s, url).text, "lxml")
             cards = soup.select("article.box_offer")
             for c in cards:

@@ -1,32 +1,71 @@
 """Filtro de cargos TI / telecomunicaciones / soporte / software.
 
-Se aplica sobre el título (y el área/categoría si el sitio la entrega),
-no sobre la descripción completa, para evitar falsos positivos tipo
-"manejo de sistemas" en avisos de ventas.
+Se aplica sobre el título (y el área si el sitio la entrega), no sobre la
+descripción completa, para evitar falsos positivos tipo "manejo de sistemas"
+en avisos de ventas.
+
+Los términos se escriben tal como se leen. Al comparar se ignoran
+mayúsculas y tildes, y cada palabra acepta género y plural:
+"ingeniero informático" también calza con "Ingeniera Informática" o
+"ingenieros informáticos".
 """
 import re
 import unicodedata
 
-# Términos que por sí solos indican un cargo del rubro.
-PATRONES = {
-    "informática": r"informatic\w*",
-    "computación": r"computaci\w*|computacional\w*",
-    "TI": r"\bti\b|\bit\b|\btic\b|\btics\b",
-    "soporte técnico": r"soporte\s+(tecnico|ti|it|informatico|computacional|de\s+sistemas|a\s+usuarios?|usuarios?|n[12]|nivel)",
-    "mesa de ayuda": r"mesa\s+de\s+(ayuda|servicio)|help\s*desk|service\s*desk",
-    "software": r"software",
-    "desarrollo": r"desarrollador\w*|programador\w*|developer|full\s*stack|front\s*end|back\s*end|frontend|backend",
-    "sistemas": r"(ingenier[oa]|analista|jefe|encargad[oa]|administrador[a]?|tecnico)\w*\s+(de\s+|en\s+)?sistemas|sistemas\s+informaticos",
-    "telecomunicaciones": r"telecomunicaci\w*|telecom\b",
-    "redes": r"\bredes\b(?!\s+(de\s+)?(agua|humedas|secas|sanitari\w*|electric\w*|alcantarillado|gas|incendio|sociales|contra))|networking|\bnoc\b|fibra\s+optica|\bftth\b|\bcisco\b",
-    "ciberseguridad": r"ciberseguridad|seguridad\s+(informatica|de\s+la\s+informacion)|\bsoc\b",
-    "infraestructura TI": r"infraestructura\s+(ti|it|tecnologica)|sysadmin|devops|cloud",
-    "datos": r"analista\s+de\s+datos|ingenier[oa]\s+de\s+datos|base\s+de\s+datos|data\s+(engineer|analyst|scientist)|\bbi\b",
-    "tecnología": r"tecnologias?\s+de\s+(la\s+)?informacion|\btecnologic[oa]s?\b",
-    "web": r"\bweb\b|\bqa\b|tester",
+TERMINOS = {
+    "informática": [
+        "informática", "ingeniero informático",
+        "ingeniero en informática", "técnico en informática",
+        "analista informático", "microinformática",
+    ],
+    "computación": [
+        "computación", "computacional", "ingeniero en computación",
+        "técnico en computación",
+    ],
+    "TI": ["TI", "IT", "TIC", "tecnologías de la información"],
+    "soporte": [
+        "soporte técnico", "soporte TI", "soporte IT", "soporte informático",
+        "soporte computacional", "soporte de sistemas", "soporte a usuarios",
+        "soporte usuario", "soporte N1", "soporte N2", "soporte nivel",
+        "técnico de soporte",
+    ],
+    "mesa de ayuda": ["mesa de ayuda", "mesa de servicio", "help desk", "helpdesk", "service desk"],
+    "software": ["software", "ingeniero de software", "desarrollo de software"],
+    "programación": [
+        "programador", "analista programador", "desarrollador", "developer",
+        "full stack", "fullstack", "frontend", "front end", "backend", "back end",
+    ],
+    "sistemas": [
+        "ingeniero en sistemas", "ingeniero de sistemas", "analista de sistemas",
+        "jefe de sistemas", "encargado de sistemas", "administrador de sistemas",
+        "técnico en sistemas", "sistemas informáticos",
+    ],
+    "telecomunicaciones": [
+        "telecomunicaciones", "telecom", "ingeniero en telecomunicaciones",
+        "técnico en telecomunicaciones",
+    ],
+    "redes": [
+        "redes", "networking", "NOC", "fibra óptica", "FTTH", "Cisco",
+        "cableado estructurado",
+    ],
+    "ciberseguridad": [
+        "ciberseguridad", "seguridad informática", "seguridad de la información", "SOC",
+    ],
+    "infraestructura": [
+        "infraestructura TI", "infraestructura tecnológica", "sysadmin", "devops",
+        "cloud", "data center", "datacenter", "administrador de servidores",
+    ],
+    "datos": [
+        "analista de datos", "ingeniero de datos", "base de datos", "DBA",
+        "data engineer", "data analyst", "data scientist", "BI",
+        "business intelligence",
+    ],
+    "tecnología": ["tecnológico", "inteligencia artificial", "transformación digital"],
+    "web y QA": ["web", "QA", "tester"],
 }
 
-_COMPILADOS = {k: re.compile(v) for k, v in PATRONES.items()}
+# "redes" no cuenta si son de agua, eléctricas, etc.
+_NO_REDES = r"(?!\s+(de\s+)?(agua|humedas|secas|sanitari\w*|electric\w*|alcantarillado|gas|incendio|sociales|contra))"
 
 # Cargos comerciales que mencionan el rubro pero no son de TI/telecom
 # (p. ej. "Ejecutivo de Ventas Telecomunicaciones").
@@ -42,23 +81,56 @@ def normalizar(texto: str) -> str:
     return re.sub(r"\s+", " ", texto.lower())
 
 
+def _palabra(p: str) -> str:
+    """Una palabra con su variante de género/plural."""
+    if len(p) <= 4 or not p.isalpha():  # siglas: TI, NOC, BI, QA, N1…
+        return re.escape(p) + "s?"
+    if p[-1] in "oa":
+        return re.escape(p[:-1]) + "[oa]s?"
+    if p[-1] == "e":
+        return re.escape(p) + "s?"
+    return re.escape(p) + "(a|as|es|s)?"
+
+
+def _regex(termino: str) -> re.Pattern:
+    partes = [_palabra(p) for p in normalizar(termino).split()]
+    rx = r"\b" + r"\s+".join(partes) + r"\b"
+    if normalizar(termino) == "redes":
+        rx += _NO_REDES
+    return re.compile(rx)
+
+
+_COMPILADOS = [(t, _regex(t)) for lista in TERMINOS.values() for t in lista]
+
+
 def coincidencias(*textos: str) -> list[str]:
-    """Devuelve las categorías que calzan con el texto (vacío = no es TI)."""
+    """Términos de TERMINOS que aparecen en el texto (vacío = no es TI)."""
     t = normalizar(" ".join(x for x in textos if x))
     if EXCLUIR.search(t):
         return []
-    return [k for k, rx in _COMPILADOS.items() if rx.search(t)]
+    hallados = [(termino, m.span()) for termino, rx in _COMPILADOS if (m := rx.search(t))]
+    # se deja el término más específico: se descarta el que queda dentro de otro
+    return [
+        termino for termino, (a, b) in hallados
+        if not any(x <= a and b <= y and (x, y) != (a, b) for _, (x, y) in hallados)
+    ]
 
 
-# Palabras que se usan para buscar en sitios que aceptan búsqueda por texto.
+# Palabras que se usan para buscar en sitios que aceptan búsqueda por texto
+# (Computrabajo y Chiletrabajos). Los demás sitios recorren todo el listado
+# de la región y aplican TERMINOS sobre cada título.
 PALABRAS_BUSQUEDA = [
     "informatica",
+    "ingeniero informatico",
     "soporte",
+    "mesa de ayuda",
     "telecomunicaciones",
+    "fibra optica",
     "software",
     "sistemas",
     "redes",
     "programador",
+    "analista programador",
     "desarrollador",
     "computacion",
     "tecnologia",
