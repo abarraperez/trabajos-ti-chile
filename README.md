@@ -1,8 +1,15 @@
-# Ofertas TI — Región de Tarapacá
+# Ofertas TI — Tarapacá y remotas
 
-Scraper de ofertas laborales de **informática, telecomunicaciones, soporte y
-software** en la Región de Tarapacá (I Región: Iquique, Alto Hospicio y comunas).
-La salida es un archivo `.txt` que contiene JSON.
+Dos scrapers de ofertas laborales de **informática, telecomunicaciones, soporte
+y software** sobre los mismos 6 sitios (laborum, trabajando, chiletrabajos,
+computrabajo, bne, empleospublicos). La salida es un archivo `.txt` con JSON.
+
+1. **Tarapacá** (`python -m scraper`): ofertas en la Región de Tarapacá
+   (I Región: Iquique, Alto Hospicio y comunas).
+2. **Remoto** (`python -m scraper.remoto`): ofertas 100 % remotas en todo Chile.
+   Ver [Scraper remoto](#scraper-remoto).
+
+Ambos comparten el filtro TI, las fechas, los duplicados y el historial.
 
 ## Instalación
 
@@ -12,7 +19,7 @@ python3 -m venv .venv
 .venv/bin/python -m playwright install chromium
 ```
 
-## Uso
+## Uso (Tarapacá)
 
 ```bash
 .venv/bin/python -m scraper                              # los 6 sitios
@@ -137,6 +144,55 @@ repite lo que siga vigente. Para distinguirlo:
   las fechas aproximadas ("hace más de 15 días") se mueven entre corridas y
   cambian el `id`. Para empezar de cero basta con borrar el archivo. Las
   corridas con `--todas` no lo modifican.
+
+## Scraper remoto
+
+```bash
+.venv/bin/python -m scraper.remoto                       # remotos TI en todo Chile
+.venv/bin/python -m scraper.remoto --solo-nuevas
+.venv/bin/python -m scraper.remoto --incluir-hibridos    # también presencial + remoto
+.venv/bin/python -m scraper.remoto --todas               # todos los remotos, sin filtro TI
+```
+
+Genera `salida/remoto/ofertas_remoto_AAAAMMDD_HHMM.txt`, con su propio
+`salida/remoto/historial.json`.
+
+**Cómo se reconoce un remoto** (`scraper/remoto/modalidad.py`), en este orden:
+
+1. **Etiqueta de modalidad del sitio**: "Remoto" en Computrabajo y Laborum,
+   "Teletrabajo" en Trabajando.
+2. **Título**: "remoto", "100% remoto", "teletrabajo", "home office", "remote"…
+3. **Descripción**: frase de modalidad ("trabajo remoto", "modalidad remota",
+   "de forma remota", "100% remoto", "teletrabajo"…). La palabra suelta no basta
+   en la descripción porque aparece en "zonas remotas", "acceso remoto",
+   "control remoto", etc. Si la tarjeta del listado no lo muestra, se abre el
+   aviso para leer la descripción (solo los que pasan el filtro TI, salvo
+   `--todas`).
+
+Se marca como **híbrido** (y queda fuera, salvo `--incluir-hibridos`) lo que
+dice "híbrido", "mixta", "presencial y remoto", "2 días de teletrabajo",
+"viernes de home office", etc. "100% remoto" gana sobre "híbrido". Se descartan
+los avisos que dicen "no es remoto" o "100% presencial", y los ubicados en otros
+países.
+
+Cada oferta agrega:
+
+```json
+"modalidad": "remoto",
+"evidencia_remoto": "descripción: …Modalidad de trabajo 100% remota, desde cualquier región…"
+```
+
+`evidencia_remoto` dice de dónde salió (etiqueta del sitio, título, descripción
+o ficha) y el fragmento de texto, para verificarlo de un vistazo.
+
+| Sitio | Dónde busca |
+|---|---|
+| Computrabajo | sección `/empleos-en-remoto` + búsquedas "remoto", "teletrabajo", "home office" |
+| Laborum | `/empleos-modalidad-remoto.html` + búsquedas "remoto", "teletrabajo" |
+| Trabajando | filtro Teletrabajo (`jornadas=9`) + búsqueda "remoto"; hay que abrir cada aviso para obtener su URL |
+| Chiletrabajos | búsquedas "remoto", "teletrabajo", "home office", "100% remoto" |
+| BNE | buscador con "teletrabajo" y "remoto" (hasta 10 páginas c/u) |
+| Empleos Públicos | todas las convocatorias abiertas; se abre la ficha de las TI |
 
 ## Notas
 

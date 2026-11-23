@@ -22,7 +22,9 @@ _UNIDAD_DIAS = {"dia": 1, "semana": 7, "mes": 30, "ano": 365}
 _DMY = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 _ISO = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 _TEXTO = re.compile(r"(\d{1,2})\s+de\s+([a-z]+)(?:\s+(?:de|del)\s+(\d{4}))?")
-_RELATIVA = re.compile(r"hace\s+(?:mas\s+de\s+)?(un|una|\d+)\s+(minuto|hora|dia|semana|mes|ano)")
+_RELATIVA = re.compile(
+    r"(?:hace\s+(?:mas\s+de\s+)?|^\s*mas\s+de\s+)(un|una|\d+)\s+(minuto|hora|dia|semana|mes|ano)"
+)
 
 
 def a_iso(texto: str | None, ahora: datetime | None = None) -> str | None:

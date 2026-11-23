@@ -29,11 +29,16 @@ class Oferta:
     id: str | None = None             # hash título + fecha (historial.py)
     nueva: bool | None = None         # no estaba en corridas anteriores
     visto_desde: str | None = None    # primera corrida en que apareció
+    modalidad: str | None = None      # scraper remoto: "remoto" / "híbrido"
+    evidencia_remoto: str | None = None  # dónde y qué texto lo indica
 
     def dict(self) -> dict:
         d = asdict(self)
         if not d["extra"]:
             d.pop("extra")
+        for k in ("modalidad", "evidencia_remoto"):  # solo en el perfil remoto
+            if d[k] is None:
+                d.pop(k)
         # id y estado primero, para leer el archivo más fácil
         return {k: d.pop(k) for k in ("id", "nueva", "visto_desde")} | d
 
