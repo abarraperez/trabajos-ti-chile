@@ -1,0 +1,19 @@
+{
+  "name": "trabajos-ti-chile",
+  "displayName": "Trabajos TI Chile",
+  "version": "0.1.0",
+  "description": "Busca ofertas de trabajo TI en Iquique/Tarapacá y remotas en todo Chile (laborum, trabajando, chiletrabajos, computrabajo, BNE, Empleos Públicos).",
+  "author": {
+    "name": "Armando Barra Perez"
+  },
+  "keywords": [
+    "empleo",
+    "trabajo",
+    "chile",
+    "iquique",
+    "tarapaca",
+    "remoto",
+    "ti",
+    "scraper"
+  ]
+}

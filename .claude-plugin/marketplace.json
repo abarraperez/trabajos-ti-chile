@@ -1,0 +1,14 @@
+{
+  "name": "trabajos-ti-chile",
+  "description": "Ofertas de trabajo TI en Chile: Iquique/Tarapacá y remotas.",
+  "owner": {
+    "name": "Armando Barra Perez"
+  },
+  "plugins": [
+    {
+      "name": "trabajos-ti-chile",
+      "source": "./",
+      "description": "Ofertas de trabajo TI en Iquique/Tarapacá y remotas en Chile, con historial de ofertas nuevas."
+    }
+  ]
+}

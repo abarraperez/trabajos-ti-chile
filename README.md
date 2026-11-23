@@ -10,6 +10,8 @@ computrabajo, bne, empleospublicos). La salida es un archivo `.txt` con JSON.
    Ver [Scraper remoto](#scraper-remoto).
 
 Ambos comparten el filtro TI, las fechas, los duplicados y el historial.
+También se puede usar como **skill de Claude Code**: ver
+[Usarlo con Claude](#usarlo-con-claude-skill).
 
 ## Instalación
 
@@ -193,6 +195,32 @@ o ficha) y el fragmento de texto, para verificarlo de un vistazo.
 | Chiletrabajos | búsquedas "remoto", "teletrabajo", "home office", "100% remoto" |
 | BNE | buscador con "teletrabajo" y "remoto" (hasta 10 páginas c/u) |
 | Empleos Públicos | todas las convocatorias abiertas; se abre la ficha de las TI |
+
+## Usarlo con Claude (skill)
+
+El repositorio es también un plugin de Claude Code con el skill
+`buscar-trabajos-ti`. Con él basta con pedirle a Claude, por ejemplo, *"busca
+trabajos de informática en Iquique"* o *"¿hay ofertas remotas nuevas de
+programador?"*: Claude corre el scraper que corresponda y muestra una tabla con
+las ofertas.
+
+Instalación (en Claude Code; reemplaza `<usuario>/<repo>` por el repositorio de GitHub):
+
+```bash
+claude plugin marketplace add <usuario>/<repo>
+claude plugin install trabajos-ti-chile@trabajos-ti-chile
+```
+
+o dentro de una sesión: `/plugin install trabajos-ti-chile --marketplace <usuario>/<repo>`.
+
+- La primera vez el skill instala Python, las dependencias y Chromium (unos
+  minutos). Requiere `python3` en el equipo.
+- Los resultados quedan en `./ofertas-ti/` de la carpeta donde se use (o en
+  `TRABAJOS_TI_SALIDA`).
+- Si clonas el repo, el skill ya está disponible dentro de él
+  (`.claude/skills/buscar-trabajos-ti`).
+- Necesita acceso a internet y un navegador headless, así que está pensado para
+  Claude Code; en claude.ai el entorno de ejecución podría no llegar a estos sitios.
 
 ## Notas
 
