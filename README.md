@@ -204,14 +204,14 @@ trabajos de informática en Iquique"* o *"¿hay ofertas remotas nuevas de
 programador?"*: Claude corre el scraper que corresponda y muestra una tabla con
 las ofertas.
 
-Instalación (en Claude Code; reemplaza `<usuario>/<repo>` por el repositorio de GitHub):
+Instalación (en Claude Code; repositorio `abarraperez/trabajos-ti-chile`):
 
 ```bash
-claude plugin marketplace add <usuario>/<repo>
+claude plugin marketplace add abarraperez/trabajos-ti-chile
 claude plugin install trabajos-ti-chile@trabajos-ti-chile
 ```
 
-o dentro de una sesión: `/plugin install trabajos-ti-chile --marketplace <usuario>/<repo>`.
+o dentro de una sesión: `/plugin install trabajos-ti-chile --marketplace abarraperez/trabajos-ti-chile`.
 
 - La primera vez el skill instala Python, las dependencias y Chromium (unos
   minutos). Requiere `python3` en el equipo.
