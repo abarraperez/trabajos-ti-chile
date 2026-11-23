@@ -227,3 +227,8 @@ o dentro de una sesión: `/plugin install trabajos-ti-chile --marketplace <usuar
 - Pausa de 1 s entre peticiones al mismo sitio.
 - Si un sitio cambia su HTML, el resto sigue funcionando; el error queda en `sitios`.
 - Los títulos de Chiletrabajos vienen truncados ("…") desde el propio listado.
+
+## Licencia
+
+[GNU GPL v3](LICENSE). Puedes usar, modificar y redistribuir este código; si
+distribuyes una versión modificada, debe publicarse también bajo GPL v3.
