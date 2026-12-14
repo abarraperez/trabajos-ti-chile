@@ -60,7 +60,10 @@ TERMINOS = {
         "data engineer", "data analyst", "data scientist", "BI",
         "business intelligence",
     ],
-    "tecnología": ["tecnológico", "inteligencia artificial", "transformación digital"],
+    "tecnología": [
+        "tecnológico", "inteligencia artificial", "transformación digital",
+        "jefe de tecnología", "gerente de tecnología", "jefe TI", "gerente TI",
+    ],
     "web y QA": ["web", "QA", "tester"],
 }
 
@@ -83,6 +86,8 @@ def normalizar(texto: str) -> str:
 
 def _palabra(p: str) -> str:
     """Una palabra con su variante de género/plural."""
+    if p == "jefe":
+        return "jef[ea]s?"
     if len(p) <= 4 or not p.isalpha():  # siglas: TI, NOC, BI, QA, N1…
         return re.escape(p) + "s?"
     if p[-1] in "oa":

@@ -88,7 +88,9 @@ No hay suite de tests. Para verificar un cambio:
   empresa (a veces con nota "4,1"), `<p>` 1 es ubicación. Remotos:
   `/empleos-en-remoto`; filtro por palabra: `/trabajo-de-<palabra>-en-remoto`.
 - **Chiletrabajos:** HTML estático, 30 por página (`/encuentra-un-empleo/30?2=…`);
-  los títulos del listado vienen truncados con "…" (el detalle trae el completo).
+  los títulos del listado vienen truncados con "…" (el detalle trae el completo;
+  en Tarapacá se abre el aviso si el título cortado no pasa el filtro TI, porque
+  el corte puede comerse justo el término: "…y Transformación…").
   No cortar la paginación por recibir menos de 30: seguir mientras haya avisos nuevos.
 - **Laborum:** SPA. Región: `/en-region-i/empleos.html?page=N`; remotos:
   `/empleos-modalidad-remoto.html`. La búsqueda por palabra + región casi nunca
